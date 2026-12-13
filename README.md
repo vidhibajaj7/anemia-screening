@@ -1,6 +1,6 @@
 Anemia Screening from Eyelid Photos
 
-A non-invasive clinical pre-screening tool that estimates the likelihood of anemia and continuous hemoglobin () levels from a digital photo of the inner lower eyelid (palpebral conjunctiva).
+A non-invasive clinical pre-screening tool that estimates the likelihood of anemia and continuous hemoglobin (Hb) levels from a digital photo of the inner lower eyelid (palpebral conjunctiva).
 
 The system implements an image quality gate, isolates the conjunctiva using an autonomous U-Net, normalizes illumination with Shades-of-Gray color constancy, predicts continuous hemoglobin and anemia likelihood, and enforces a safety abstention rule ("recommends laboratory blood test") on low-confidence or substandard captures.
 
@@ -56,17 +56,17 @@ Pipeline Architecture
 
 Key Features
 
-Standardized Quality Gate: Evaluates photos at a fixed 512px width before model scaling. Rejects blurry frames (Laplacian variance ), underexposed/overexposed lighting (luminance  or ), and specular flash reflections (glare fraction ).
+Standardized Quality Gate: Evaluates photos at a fixed 512px width before model scaling. Rejects blurry frames (Laplacian variance < 18.0), underexposed/overexposed lighting (luminance < 40 or > 225), and specular flash reflections (glare fraction > 8%).
 
-U-Net Conjunctival Segmentation: Utilizes a ResNet-18 encoder trained over 25 epochs to isolate the palpebral conjunctiva ( Validation IoU,  Dice score).
+U-Net Conjunctival Segmentation: Utilizes a ResNet-18 encoder trained over 25 epochs to isolate the palpebral conjunctiva (0.657 Validation IoU, 0.793 Dice score).
 
 Edge-Suppressed Grad-CAM: Employs morphological erosion and mucosal background padding to eliminate border artifacts, ensuring network activation focuses on internal vascular beds rather than sclera-conjunctiva edges.
 
-Biomarker Extraction (18 Features): Extracts quantitative color statistics across RGB, HSV, and CIELAB color spaces—highlighting CIELAB  redness, Erythema Index (), and  reflectance ratios.
+Biomarker Extraction (18 Features): Extracts quantitative color statistics across RGB, HSV, and CIELAB color spaces—highlighting CIELAB a* redness, Erythema Index (log10 R - log10 G), and R/G reflectance ratios.
 
-Clinical Abstention Logic: Automatically withholds predictions and requests a laboratory venous Complete Blood Count (CBC) when quality fails or model score falls within the margin of uncertainty ( around decision threshold).
+Clinical Abstention Logic: Automatically withholds predictions and requests a laboratory venous Complete Blood Count (CBC) when quality fails or model score falls within the margin of uncertainty (+/- 8% around decision threshold).
 
-Demographic WHO Calibration: Features built-in cutoffs for adult males (), adult non-pregnant females (), and pediatric cohorts under 5 years ().
+Demographic WHO Calibration: Features built-in cutoffs for adult males (< 13.0 g/dL), adult non-pregnant females (< 12.0 g/dL), and pediatric cohorts under 5 years (< 11.0 g/dL).
 
 Datasets
 
@@ -98,13 +98,13 @@ Leak-Free Splitting: Splits are strictly partitioned at the patient_id level wit
 
 Annotation Standards:
 
-CP-AnemiC uses  (WHO pediatric threshold).
+CP-AnemiC uses Hb < 11.0 g/dL (WHO pediatric threshold).
 
-Eyes-Defy-Anemia uses sex-stratified WHO cutoffs ( for females,  for males).
+Eyes-Defy-Anemia uses sex-stratified WHO cutoffs (< 12.0 g/dL for females, < 13.0 g/dL for males).
 
 Performance & Ablation Results
 
-Evaluated on held-out patient splits with threshold tuning calibrated on the validation set ( target sensitivity):
+Evaluated on held-out patient splits with threshold tuning calibrated on the validation set (>= 85% target sensitivity):
 
 Within-Dataset Benchmark (Eyes-Defy-Anemia Held-Out Test Set)
 
@@ -118,7 +118,7 @@ Sensitivity
 
 Specificity
 
-Hemoglobin MAE ()
+Hemoglobin MAE (g/dL)
 
 Random Forest (Primary)
 
@@ -158,35 +158,35 @@ ResNet-18 Encoder (25 epochs)
 
 Engineering Findings
 
-Why Feature Engineering Outperformed Deep Learning ( vs.  AUROC): On small biomedical cohorts (), an 11-million parameter convolutional network overfits to subtle ambient spatial cues and camera sensor noise. Handcrafted physiological biomarkers (Shades-of-Gray normalized CIELAB ,  ratio, and Erythema index) directly encode the biophysical reflectance properties of hemoglobin.
+Why Feature Engineering Outperformed Deep Learning (0.895 vs. 0.660 AUROC): On small biomedical cohorts (n = 217), an 11-million parameter convolutional network overfits to subtle ambient spatial cues and camera sensor noise. Handcrafted physiological biomarkers (Shades-of-Gray normalized CIELAB a*, R/G ratio, and Erythema index) directly encode the biophysical reflectance properties of hemoglobin.
 
 Grad-CAM Edge-Artifact Mitigation: Unmasked bounding-box crops caused convolutional gradients to pool on high-contrast transition boundaries (sclera borders and skin edges). Applying an 8% bounding box margin trim, morphological erosion (cv2.erode), and mean mucosal replacement successfully redirected model attention to interior mucosal capillary beds.
 
 Repository Structure
 
 anemia-screening/
-├── app.py                     # Streamlit clinical screening application
+├── app.py                            # Streamlit clinical screening application
 ├── src/
 │   └── anemia/
-│       ├── models/            # U-Net segmenter & Multi-Task ResNet definitions
-│       ├── preprocessing/     # Standardized blur gate, color constancy & feature extraction
-│       ├── training/          # Training pipelines for baseline, segmentation, and CNN
-│       └── utils/             # Split generators and evaluation metrics
+│       ├── models/                   # U-Net segmenter & Multi-Task ResNet definitions
+│       ├── preprocessing/            # Standardized blur gate, color constancy & feature extraction
+│       ├── training/                 # Training pipelines for baseline, segmentation, and CNN
+│       └── utils/                    # Split generators and evaluation metrics
 ├── data/
-│   ├── splits/                # Leak-free master metadata and split CSVs
-│   └── raw/                   # Raw image directories (git-ignored)
+│   ├── splits/                       # Leak-free master metadata and split CSVs
+│   └── raw/                          # Raw image directories (git-ignored)
 ├── outputs/
-│   ├── checkpoints/           # Trained weights (.pth, .joblib) (git-ignored)
-│   └── figures/               # Grad-CAM overlays and error visualizations
+│   ├── checkpoints/                  # Trained weights (.pth, .joblib) (git-ignored)
+│   └── figures/                      # Grad-CAM overlays and error visualizations
 ├── scripts/
-│   ├── make_splits.py         # Patient-level stratified split generator
+│   ├── make_splits.py                # Patient-level stratified split generator
 │   └── calibrate_quality_and_labels.py # Quality audit and blur distribution script
-├── tests/                     # Unit tests (leakage checks, metric accuracy)
-├── pyproject.toml             # Project dependency configuration
+├── tests/                            # Unit tests (leakage checks, metric accuracy)
+├── pyproject.toml                    # Project dependency configuration
 └── README.md
 
 
-Getting Started
+Getting Started:
 
 1. Clone & Set Up Environment
 
@@ -195,12 +195,13 @@ cd anemia-screening
 
 # Create and activate virtual environment
 python -m venv .venv
+
 # Windows:
 .venv\Scripts\activate
 # Linux/macOS:
 source .venv/bin/activate
 
-# Install dependencies
+# Install dependencies in editable mode
 pip install -e .
 
 
@@ -223,17 +224,16 @@ streamlit run app.py
 
 Access the interface in your browser at http://localhost:8501.
 
-Study Limitations
+Study Limitations:
 
 Cohort Sample Scale: Models were evaluated on 217 patient records from the Eyes-Defy-Anemia Italian and Indian cohorts. Field performance under uncontrolled lighting or on non-calibrated smartphone sensors may exhibit domain shift.
 
-Abstention Over False Confidence: Small-sample classifiers tend) and paired with an empirical uncertainty margin (). to yield uncalibrated probability tails. Model outputs are softened using temperature scaling (
+Abstention Over False Confidence: Small-sample classifiers tend to yield uncalibrated probability tails. Model outputs are softened using temperature scaling (T = 1.5) and paired with an empirical uncertainty margin (+/- 8%).
 
 Pre-Screening Scope: Conjunctival pallor can be affected by local ocular conditions (such as conjunctivitis or allergic inflammation) and systemic states unrelated to iron deficiency. This tool is designed solely to guide clinical triage, not deliver definitive diagnoses.
 
-Privacy Policy
 
-Photos provided via upload or real-time camera capture are processed strictly in volatile memory (RAM) during runtime inference and are never saved, cached, or written to permanent storage.
+Privacy Policy: Photos provided via upload or real-time camera capture are processed strictly in volatile memory (RAM) during runtime inference and are never saved, cached, or written to permanent storage.
 
 Citation and Acknowledgements:
 
