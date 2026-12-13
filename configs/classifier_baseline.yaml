@@ -1,0 +1,26 @@
+seed: 42
+anemia_hb_threshold: 11.0  # WHO threshold (g/dL) for pediatric / general screening
+
+paths:
+  raw_cp_anemic: "data/raw/cp_anemic"
+  raw_eyes_defy: "data/raw/eyes_defy_anemia"
+  master_csv: "data/splits/master_metadata.csv"
+  splits_dir: "data/splits"
+  outputs_dir: "outputs"
+
+splitting:
+  val_size: 0.15
+  test_size: 0.15
+  phash_threshold: 4  # Hamming distance <= 4 flagged as near-duplicate
+
+quality_gate:
+  min_laplacian_var: 50.0   # Below this = too blurry
+  min_brightness: 40.0      # Below this = too dark
+  max_brightness: 230.0     # Above this = overexposed
+  max_glare_ratio: 0.08     # Max fraction of saturated pixels (>245)
+
+baseline_model:
+  type: "random_forest"     # Options: "logistic_regression", "random_forest"
+  n_estimators: 200
+  max_depth: 6
+  class_weight: "balanced"

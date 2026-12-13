@@ -1,0 +1,16 @@
+seed: 42
+batch_size: 8
+epochs: 25
+lr: 0.0003
+img_size: [256, 256]
+
+paths:
+  master_csv: "data/splits/master_metadata.csv"
+  checkpoints_dir: "outputs/checkpoints"
+  logs_dir: "outputs/logs"
+
+model:
+  encoder_name: "resnet18"
+  encoder_weights: "imagenet"
+  in_channels: 3
+  classes: 1  # Binary segmentation (conjunctiva vs background)
