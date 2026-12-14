@@ -123,43 +123,47 @@ anemia-screening/
 ```
 
 
-Getting Started:
+## Getting Started
 
-1. Clone & Set Up Environment
+### 1. Clone and set up the environment
 
+```bash
 git clone https://github.com/vidhibajaj7/anemia-screening.git
 cd anemia-screening
 
-# Create and activate virtual environment
+# Create the virtual environment
 python -m venv .venv
 
-# Windows:
+# Activate it (Windows)
 .venv\Scripts\activate
-# Linux/macOS:
+
+# Activate it (Linux/macOS)
 source .venv/bin/activate
 
 # Install dependencies in editable mode
 pip install -e .
+```
 
+### 2. Run the reproducibility scripts
 
-2. Run Reproducibility Scripts
-
-# 1. Generate patient-level leak-free splits
+```bash
+# Generate patient-level leak-free splits
 python scripts/make_splits.py
 
-# 2. Train and evaluate the Random Forest baseline
+# Train and evaluate the Random Forest baseline
 python -m anemia.training.train_cls
 
-# 3. Audit dataset blur distributions
+# Audit dataset blur distributions
 python scripts/calibrate_quality_and_labels.py
+```
 
+### 3. Launch the Streamlit dashboard
 
-3. Launch the Streamlit Dashboard
-
+```bash
 streamlit run app.py
+```
 
-
-Access the interface in your browser at http://localhost:8501.
+Open the interface in your browser at http://localhost:8501.
 
 Study Limitations:
 
