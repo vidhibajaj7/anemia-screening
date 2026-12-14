@@ -176,25 +176,36 @@ Pre-Screening Scope: Conjunctival pallor can be affected by local ocular conditi
 
 Privacy Policy: Photos provided via upload or real-time camera capture are processed strictly in volatile memory (RAM) during runtime inference and are never saved, cached, or written to permanent storage.
 
-Citation and Acknowledgements:
+## Citation and Acknowledgements
 
+If you use this codebase or study methodology, please cite the original dataset contributors.
+
+**Eyes-Defy-Anemia**
+
+```bibtex
 @article{dimauro2018eyesdefy,
-  title={A New Method and a Non-Invasive Device to Estimate Anemia Based on Digital Images of the Conjunctiva},
-  author={Dimauro, Giovanni and Caivano, Danilo and Girardi, Francesco},
-  journal={IEEE Access},
-  volume={6},
-  pages={46968--46975},
-  year={2018},
-  publisher={IEEE}
+  title     = {A New Method and a Non-Invasive Device to Estimate Anemia Based on Digital Images of the Conjunctiva},
+  author    = {Dimauro, Giovanni and Caivano, Danilo and Girardi, Francesco},
+  journal   = {IEEE Access},
+  volume    = {6},
+  pages     = {46968--46975},
+  year      = {2018},
+  publisher = {IEEE}
 }
+```
 
+**CP-AnemiC**
+
+```bibtex
 @article{appiahene2023cpanemic,
-  title={Detection of iron deficiency anemia by medical images: a comparative study of machine learning algorithms},
-  author={Appiahene, Peter and Asare, Joseph Wireko and Donkoh, Emmanuel Tetteh and Dimauro, Giovanni and Maglietta, Rosalia},
-  journal={BioData Mining},
-  volume={16},
-  number={1},
-  pages={2},
-  year={2023},
-  publisher={Springer}
+  title     = {CP-AnemiC: A conjunctival pallor dataset and benchmark for anemia detection in children},
+  author    = {Appiahene, P. and Chaturvedi, K. and Asare, J. W. and Donkoh, E. T. and Prasad, M.},
+  journal   = {Medicine in Novel Technology and Devices},
+  volume    = {18},
+  pages     = {100244},
+  year      = {2023},
+  doi       = {10.1016/j.medntd.2023.100244}
 }
+```
+
+Datasets are used for academic, non-commercial purposes under their respective terms and are not redistributed in this repository.
