@@ -19,42 +19,48 @@ Anemia affects over 1.6 billion people worldwide, with disproportionate prevalen
 
 Because the palpebral conjunctiva is devoid of melanocytes and separated from the underlying microvasculature by a thin, transparent mucosal epithelial layer, its color directly reflects circulating erythrocyte concentration and hemoglobin oxygenation. This project automates conjunctival pallor assessment using standard smartphone optics, providing front-line community health workers with a fast, non-invasive triage tool to determine who requires confirmatory venous blood testing.
 
-Pipeline Architecture
+## Pipeline Architecture
 
+```text
 [ Smartphone / Camera Capture ]
-                │
-                ▼
-  [ 1. Standardized Quality Gate ] (512px Laplacian Sharpness, Brightness, Specular Glare)
-                │
-         Pass / Fail ──► Fail: Abstain ("Retake Under Better Lighting/Focus")
-                │
-                ▼
-  [ 2. Autonomous U-Net Segmenter ] (ResNet-18 Backbone, Val IoU: 0.657, Dice: 0.793)
-                │
-                ▼
-  [ 3. Boundary Erosion & Crop ] (8% Outer Trim, Suppressing Sclera/Skin Edges)
-                │
-                ▼
-  [ 4. Color Normalization ] (Shades-of-Gray Minkowski-Norm Illumination Constancy)
-                │
-       ┌────────┴──────────────────────────────┐
-       │                                       │
-       ▼                                       ▼
-[ Classical Feature Engine ]        [ Multi-Task Deep ResNet-18 ]
-  • 18 Biomarkers (RGB, HSV,          • Joint Anemia Classification
-    CIELAB a*, Erythema Index)        • Continuous Hb Regression (g/dL)
-  • Random Forest (Primary)           • Interior-Masked Grad-CAM Focus
-       │                                       │
-       └────────┬──────────────────────────────┘
-                │
-                ▼
-  [ 5. Decision & Abstention Gate ] (WHO Sex/Age Cutoffs + Validation Confidence Margin)
-                │
-                ▼
-[ Clinical Output: Low Risk | Anemia Likely | Inconclusive (Blood Test Advised) ]
+              |
+              v
+[ 1. Standardized Quality Gate ]
+  (512px Laplacian sharpness, brightness, specular glare)
+              |
+     Pass / Fail --> Fail: Abstain ("Retake under better lighting/focus")
+              |
+              v
+[ 2. U-Net Segmenter ]
+  (ResNet-18 backbone, Val IoU 0.657, Dice 0.793)
+              |
+              v
+[ 3. Boundary Erosion & Crop ]
+  (8% outer trim, suppresses sclera/skin edges)
+              |
+              v
+[ 4. Color Normalization ]
+  (Shades-of-Gray Minkowski-norm illumination constancy)
+              |
+      +-------+---------------------------+
+      |                                   |
+      v                                   v
+[ Classical Feature Engine ]      [ Multi-Task ResNet-18 ]
+ - 18 biomarkers (RGB, HSV,        - Joint anemia classification
+   CIELAB a*, Erythema Index)      - Continuous Hb regression (g/dL)
+ - Random Forest (primary)         - Interior-masked Grad-CAM
+      |                                   |
+      +-------+---------------------------+
+              |
+              v
+[ 5. Decision & Abstention Gate ]
+  (WHO sex/age cutoffs + validation confidence margin)
+              |
+              v
+[ Output: Low Risk | Anemia Likely | Inconclusive (blood test advised) ]
+```
 
-
-Key Features
+Key Features:
 
 Standardized Quality Gate: Evaluates photos at a fixed 512px width before model scaling. Rejects blurry frames (Laplacian variance < 18.0), underexposed/overexposed lighting (luminance < 40 or > 225), and specular flash reflections (glare fraction > 8%).
 
@@ -91,28 +97,30 @@ Why Feature Engineering Outperformed Deep Learning (0.895 vs. 0.660 AUROC): On s
 
 Grad-CAM Edge-Artifact Mitigation: Unmasked bounding-box crops caused convolutional gradients to pool on high-contrast transition boundaries (sclera borders and skin edges). Applying an 8% bounding box margin trim, morphological erosion (cv2.erode), and mean mucosal replacement successfully redirected model attention to interior mucosal capillary beds.
 
-Repository Structure
+## Repository Structure
 
+```text
 anemia-screening/
-├── app.py                            # Streamlit clinical screening application
+├── app.py                               # Streamlit clinical screening application
 ├── src/
 │   └── anemia/
-│       ├── models/                   # U-Net segmenter & Multi-Task ResNet definitions
-│       ├── preprocessing/            # Standardized blur gate, color constancy & feature extraction
-│       ├── training/                 # Training pipelines for baseline, segmentation, and CNN
-│       └── utils/                    # Split generators and evaluation metrics
+│       ├── models/                      # U-Net segmenter & Multi-Task ResNet definitions
+│       ├── preprocessing/               # Blur gate, color constancy & feature extraction
+│       ├── training/                    # Training pipelines: baseline, segmentation, CNN
+│       └── utils/                       # Split generators and evaluation metrics
 ├── data/
-│   ├── splits/                       # Leak-free master metadata and split CSVs
-│   └── raw/                          # Raw image directories (git-ignored)
+│   ├── splits/                          # Leak-free master metadata and split CSVs
+│   └── raw/                             # Raw image directories (git-ignored)
 ├── outputs/
-│   ├── checkpoints/                  # Trained weights (.pth, .joblib) (git-ignored)
-│   └── figures/                      # Grad-CAM overlays and error visualizations
+│   ├── checkpoints/                     # Trained weights (.pth, .joblib) (git-ignored)
+│   └── figures/                         # Grad-CAM overlays and error visualizations
 ├── scripts/
-│   ├── make_splits.py                # Patient-level stratified split generator
-│   └── calibrate_quality_and_labels.py # Quality audit and blur distribution script
-├── tests/                            # Unit tests (leakage checks, metric accuracy)
-├── pyproject.toml                    # Project dependency configuration
+│   ├── make_splits.py                   # Patient-level stratified split generator
+│   └── calibrate_quality_and_labels.py  # Quality audit and blur distribution script
+├── tests/                               # Unit tests (leakage checks, metric accuracy)
+├── pyproject.toml                       # Project dependency configuration
 └── README.md
+```
 
 
 Getting Started:
