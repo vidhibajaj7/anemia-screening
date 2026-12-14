@@ -68,39 +68,10 @@ Clinical Abstention Logic: Automatically withholds predictions and requests a la
 
 Demographic WHO Calibration: Features built-in cutoffs for adult males (< 13.0 g/dL), adult non-pregnant females (< 12.0 g/dL), and pediatric cohorts under 5 years (< 11.0 g/dL).
 
-Datasets
-
-Dataset
-
-Cohort Population
-
-Sample Size
-
-Primary Use in Pipeline
-
-Eyes-Defy-Anemia
-
-Adults (Italy & India Cohorts)
-
-217 valid images
-
-Patient-stratified train/val/test splits, U-Net masks, classification & Hb regression
-
-CP-AnemiC
-
-Children aged 6–59 months (Ghana)
-
-710 images
-
-Cross-population demographic validation and benchmark evaluation
-
-Leak-Free Splitting: Splits are strictly partitioned at the patient_id level with perceptual hashing (imagehash.phash) deduplication to eliminate intra-patient leakage.
-
-Annotation Standards:
-
-CP-AnemiC uses Hb < 11.0 g/dL (WHO pediatric threshold).
-
-Eyes-Defy-Anemia uses sex-stratified WHO cutoffs (< 12.0 g/dL for females, < 13.0 g/dL for males).
+| Dataset | Cohort Population | Sample Size | Primary Use in Pipeline |
+|---|---|---|---|
+| Eyes-Defy-Anemia | Adults (Italy & India cohorts) | 217 valid images | Patient-stratified train/val/test splits, U-Net masks, classification and Hb regression |
+| CP-AnemiC | Children aged 6-59 months (Ghana) | 710 images | Cross-population demographic validation and benchmark evaluation |
 
 Performance & Ablation Results
 
@@ -108,53 +79,11 @@ Evaluated on held-out patient splits with threshold tuning calibrated on the val
 
 Within-Dataset Benchmark (Eyes-Defy-Anemia Held-Out Test Set)
 
-Model Architecture
-
-Input Representation
-
-Anemia Screening (AUROC)
-
-Sensitivity
-
-Specificity
-
-Hemoglobin MAE (g/dL)
-
-Random Forest (Primary)
-
-18 Handcrafted Color Features
-
-0.895
-
-0.750
-
-0.800
-
-1.308 g/dL
-
-Multi-Task ResNet-18
-
-Raw Cropped Image Pixels
-
-0.660
-
-0.375
-
-0.800
-
-1.994 g/dL
-
-U-Net Segmentation
-
-ResNet-18 Encoder (25 epochs)
-
-—
-
-—
-
-—
-
-0.657 Val IoU (0.793 Dice)
+| Model | Input Representation | AUROC | Sensitivity | Specificity | Hb MAE (g/dL) |
+|---|---|---|---|---|---|
+| Random Forest (primary) | 18 handcrafted color features | 0.895 | 0.750 | 0.800 | 1.308 |
+| Multi-Task ResNet-18 | Raw cropped image pixels | 0.660 | 0.375 | 0.800 | 1.994 |
+| U-Net segmentation | ResNet-18 encoder (25 epochs) | n/a | n/a | n/a | n/a (Val IoU 0.657, Dice 0.793) |
 
 Engineering Findings
 
